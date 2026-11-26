@@ -1,14 +1,30 @@
 import pygame
+from pathlib import Path 
+
+# CAMINHOS
+
+PASTA_BASE = Path(__file__).parent
+PASTA_ASSETS = PASTA_BASE / "jogos" / "exemplo" / "assets"
+
+# INICIALIZAÇÃO
 
 pygame.init()
 tela = pygame.display.set_mode((1280, 720))
 pygame.display.set_caption("EPITAPH Engine")
 relogio = pygame.time.Clock()
 
-# ESTADO (APRENDIZADO)
+# CARREGA RECURSOS
 
-x = 0  # posicao horizontal
-velocidade = 5   # pixels movimentados
+fundo = pygame.image.load(PASTA_ASSETS / "fundo.png").convert()
+fundo = pygame.transform.smoothscale(fundo, tela.get_size())
+
+fonte = pygame.font.Font(None, 40)
+texto = fonte.render ("Matheus, cuidado! Vão gozar em você...", True, (255, 255, 255))
+
+# CAIXA DE DIALOGO
+
+caixa = pygame.Surface((1200, 180), pygame.SRCALPHA)
+caixa.fill((0, 0, 0, 180))
 
 rodando = True
 while rodando: 
@@ -16,16 +32,12 @@ while rodando:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             rodando = False
-
-    x = x + velocidade # ATUALIZA O ESTADO (APRENDIZADO)
-    
-    if x > 1200 or x < 0:
-        velocidade = -velocidade
     
     # tela desenho
 
-    tela.fill((30, 30, 46))
-    pygame.draw.rect(tela, (255, 100, 100), (x, 300, 80, 80))
+    tela.blit(fundo, (0, 0))
+    tela.blit(caixa, (40, 500))
+    tela.blit(texto, (70, 530))
     pygame.display.flip()
 
     relogio.tick(60)
