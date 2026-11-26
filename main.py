@@ -19,6 +19,12 @@ while rodando:
 
     x = x + velocidade # ATUALIZA O ESTADO (APRENDIZADO)
     
+    if x > 1200:
+        velocidade = -5
+    
+    if x < 0: # bateu na esquerda ele volta
+        velocidade = 5
+    
     # tela desenho
 
     tela.fill((30, 30, 46))
