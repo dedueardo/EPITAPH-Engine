@@ -36,11 +36,23 @@ falas = [
 
 # ESTADO
 
+CARACTERES_POR_SEGUNDO = 40 # velocidade da fala
+
 indice = 0 # numero da fala
+caracteres_visiveis = 0.0 # letras
+
+ultima_chave = None # essa é para o cache, a última coisa que desenhou
+nome = None
+texto = None
 
 rodando = True
 while rodando: 
-    # Entrada
+    dt = relogio.tick(60) / 1000 # segundos desde o ultimo frame
+
+    nome_da_fala, texto_da_fala, cor_do_nome = falas[indice]
+
+    # entrada
+    
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             rodando = False
@@ -52,20 +64,34 @@ while rodando:
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             avancar = True
 
-        if avancar and indice < len(falas) - 1:
-            indice = indice + 1
+        if avancar:
+            if caracteres_visiveis < len(texto_da_fala):
+                # texto ainda não terminou mostra tudo de uma vez
+                caracteres_visiveis = len(texto_da_fala)
+            elif indice < len(falas) - 1:
+                # vai para proxima fala 
+                indice = indice + 1
+                caracteres_visiveis = 0.0
+                nome_da_fala, texto_da_fala, cor_do_nome = falas[indice]
+
+    # atualizacao
+
+    if caracteres_visiveis < len(texto_da_fala):
+        caracteres_visiveis = caracteres_visiveis + CARACTERES_POR_SEGUNDO * dt
 
     # tela desenho
-    nome_da_fala, texto_da_fala, cor_do_nome = falas[indice]
-    nome = fonte.render(nome_da_fala, True, (cor_do_nome))
-    texto = fonte.render(texto_da_fala, True, (255, 255, 255))
+    quantidade = int(caracteres_visiveis) # só letras inteiras
+    chave_atual = (indice, quantidade)
+    if chave_atual != ultima_chave: # algo mudou? redesenha
+        nome = fonte.render(nome_da_fala, True, cor_do_nome)
+        texto = fonte.render(texto_da_fala[:quantidade], True, (255, 255, 255))
+        ultima_chave = chave_atual
+    
 
     tela.blit(fundo, (0, 0))
     tela.blit(caixa, (40, 500))
     tela.blit(nome, (60, 505))
     tela.blit(texto, (70, 580))
     pygame.display.flip()
-
-    relogio.tick(60)
 
 pygame.quit()
