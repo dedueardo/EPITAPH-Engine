@@ -37,6 +37,8 @@ falas = [
 # ESTADO
 
 CARACTERES_POR_SEGUNDO = 40 # velocidade da fala
+VELOCIDADE_PAUSA_FINAL = 6 # dps de .!?
+VELOCIDADE_PAUSA_VIRGULA = 12 # dps de , 
 
 indice = 0 # numero da fala
 caracteres_visiveis = 0.0 # letras
@@ -77,7 +79,17 @@ while rodando:
     # atualizacao
 
     if caracteres_visiveis < len(texto_da_fala):
-        caracteres_visiveis = caracteres_visiveis + CARACTERES_POR_SEGUNDO * dt
+        velocidade_atual = CARACTERES_POR_SEGUNDO
+
+        quantidade_atual = int(caracteres_visiveis)
+        if quantidade_atual > 0:
+            ultima_letra = texto_da_fala[quantidade_atual - 1]
+            if ultima_letra in ".!?":
+                velocidade_atual = VELOCIDADE_PAUSA_FINAL
+            elif ultima_letra == ",":
+                velocidade_atual = VELOCIDADE_PAUSA_VIRGULA
+                
+        caracteres_visiveis = caracteres_visiveis + velocidade_atual * dt
 
     # tela desenho
     quantidade = int(caracteres_visiveis) # só letras inteiras
