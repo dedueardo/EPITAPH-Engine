@@ -19,11 +19,8 @@ while rodando:
 
     x = x + velocidade # ATUALIZA O ESTADO (APRENDIZADO)
     
-    if x > 1200:
-        velocidade = -5
-    
-    if x < 0: # bateu na esquerda ele volta
-        velocidade = 5
+    if x > 1200 or x < 0:
+        velocidade = -velocidade
     
     # tela desenho
 
